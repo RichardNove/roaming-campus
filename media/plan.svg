@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 324" font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+<rect width="1000" height="324" fill="#153834"/>
+<path d="M48 256V52H952V257H668M570 257H143" stroke="#aac0ae" fill="none" stroke-width="2"/>
+<path d="M58 248V62H353V125Q323 164 353 193V248Z" fill="#296464"/>
+<path d="M364 248V192Q337 162 364 130V62H662V125Q640 164 662 198V248Z" fill="#746747"/>
+<path d="M674 248V191Q648 157 674 130V62H942V248Z" fill="#435c41"/>
+<g fill="#fff6d5" font-size="25"><text x="206" y="111">01　未名湖畔</text><text x="510" y="111">02　教学楼外</text><text x="805" y="111">03　北大的猫</text></g>
+<path d="M90 267V163H832Q898 163 898 211T797 233H620V266" fill="none" stroke="#ffd182" stroke-dasharray="8 6" stroke-width="3"/>
+<g fill="#ffe4a0"><circle cx="206" cy="163" r="8"/><circle cx="510" cy="163" r="8"/><circle cx="805" cy="163" r="8"/><path d="M612 261H628L620 272Z"/></g>
+<g font-size="18" fill="#f5eed9"><text x="90" y="299">入口</text><text x="621" y="299">折返出口</text><text x="206" y="214">水纹与飞鸟</text><text x="510" y="214">光影与银杏</text><text x="805" y="214">草坪与猫</text></g>
+</svg>

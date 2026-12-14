@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>漫游：校园 · 燕园互动展览</title>
+<meta name="theme-color" content="#122c28">
+<meta name="description" content="沿未名湖散步，在银杏树下停留，和燕园的猫一起走到天黑。"><meta property="og:title" content="漫游：校园 · 燕园互动展览"><meta property="og:image" content="https://richardnove.github.io/roaming-campus/media/cover.jpg"><link rel="preload" as="image" href="media/lake.jpg">
+<link rel="stylesheet" href="exhibit.css"></head>
+<body>
+<main id="home">
+ <div id="setting">
+  <img id="scene" src="media/lake.jpg" alt="日光穿过未名湖边的垂柳，博雅塔和桥倒映在水中。">
+  <canvas id="life" width="1920" height="1080" aria-hidden="true"></canvas>
+ </div>
+ <div class="shade"></div>
+ <header>
+  <div class="brand"><svg viewBox="0 0 58 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39Q17 31 29 38T54 37M13 44H44M21 34V15M36 35V15M29 1V8M14 14Q22 15 29 7Q36 15 44 14L38 17H20ZM15 20Q30 18 43 20L38 22H20ZM15 25H43L38 27H20ZM15 30H43L38 32H20ZM8 21Q11 20 13 23Q14 19 18 18"/></svg>
+   <div>燕园漫游<span>YANYUAN WALKS</span></div>
+  </div>
+  <nav><button id="ambient" title="开关环境声音" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span id="soundLabel">声音关</span></button><b></b><button data-page="menu">展览目录 <span class="lines"></span></button></nav>
+ </header>
+ <div id="intro">
+  <div class="overline"><i></i>北京大学 · 交互艺术展</div>
+  <h1><img src="media/title.png" alt="漫游：校园"></h1>
+  <p>一场没有边界的校园散步</p>
+  <div class="actions">
+   <button class="primary" data-page="walk"><span data-icon="paw"></span>开始漫游<span data-icon="arrow"></span></button>
+   <button data-page="film" class="film"><span data-icon="play"></span>观看短片<small>03:00</small></button>
+  </div>
+ </div>
+ <section id="markers" aria-label="展览入口"></section>
+ <footer>
+  <div class="hint"><span data-icon="spark"></span>点亮风景中的光点，翻阅展览</div>
+  <div class="cycle"><span id="serial">01</span><i></i><span>03</span><strong id="room">未名湖畔</strong>
+  <button aria-label="上一处风景" id="prev" data-icon="left"></button><button aria-label="下一处风景" id="next" data-icon="right"></button></div>
+ </footer>
+</main>
+<dialog id="modal" aria-labelledby="sectionTitle"><div id="sheet">
+ <div class="bar"><button data-page="menu" id="menuBack"><span data-icon="grid"></span>展览目录</button><span id="folio"></span><button id="dismiss" aria-label="关闭" data-icon="close"></button></div>
+ <article id="page"></article>
+</div></dialog>
+<audio id="music" src="media/score.mp3" loop preload="none"></audio>
+<script src="walk/actors.js"></script><script src="walk/sound.js"></script><script src="media/studies.js"></script>
+<script src="content.js"></script><script src="exhibit.js"></script>
+</body></html>

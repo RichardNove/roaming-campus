@@ -1,0 +1,172 @@
+'use strict'
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const strokes={
+ book:'M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21',
+ map:'M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21',
+ art:'M3 4H21V20H3ZM3 16L9 10L15 16L18 13L21 16M16 8A1.3 1.3 0 1 0 16 10.6A1.3 1.3 0 1 0 16 8',
+ stack:'M2 8L12 3L22 8L12 13ZM2 12L12 17L22 12M2 16L12 21L22 16',
+ play:'M6 2L22 12L6 22Z',spark:'M10 3Q11 12 19 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1V8M15.5 4.5H22.5',
+ arrow:'M3 12H21M14 5L21 12L14 19',left:'M15 5L8 12L15 19',right:'M9 5L16 12L9 19',close:'M5 5L19 19M5 19L19 5',
+ grid:'M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM15 15H21V21H15Z',
+ sound:'M3 10V14H7L12 19V5L7 10ZM16 8Q21 12 16 16M19 5Q26 12 19 19',
+ paw:'M6 14Q12 5 18 14C24 20 17 22 12 20C6 22 1 20 6 14ZM6 10A1.5 2.4 0 1 1 3 10A1.5 2.4 0 1 1 6 10M11 6A1.6 2.5 0 1 1 8 6A1.6 2.5 0 1 1 11 6M17 6A1.6 2.5 0 1 1 14 6A1.6 2.5 0 1 1 17 6M22 10A1.5 2.4 0 1 1 19 10A1.5 2.4 0 1 1 22 10'}
+const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${strokes[name]}" fill="${['play','paw'].includes(name)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
+const dialog=$('#modal'),page=$('#page'),can=$('#life'),ctx=can.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let room=0,choice=0,look=0,sound=false,filter='',tick=0,catActive=false
+function keep(k,v){try{localStorage.setItem('18-'+k,v)}catch{}}
+function last(k){try{return +localStorage.getItem('18-'+k)||0}catch{return 0}}
+const mobile=()=>innerWidth<=760||innerHeight>=innerWidth
+function points(){
+ catActive=false
+ const portrait=mobile()&&innerHeight>innerWidth
+ const coords=portrait?[[17,58],[82,54],[84,71],[49,61],[16,73]]:innerWidth<1000?[[49,28],[79,34],[88,68],[61,51],[68,83]]:[[44,34],[81,32],[88,72],[56,52],[69,81]]
+ $('#markers').innerHTML=[0,1,3,4,6].map((key,i)=>{
+  const [id,label,sym]=chapters[key], [x,y]=coords[i]
+  return `<button class="pin" style="--x:${x}%;--y:${y}%;--d:-${i*.64}s" data-page="${id}"><em>${icon(sym)}${label}</em><i></i><b></b></button>`
+ }).join('')+`<button aria-label="和猫一起漫游" class="catspot" data-page="walk" style="left:${room===0?54:48}%;top:76%"><span>和猫一起漫游</span></button>`
+ $('.catspot').onpointerenter=()=>catActive=true
+ $('.catspot').onpointerleave=()=>catActive=false
+}
+function switchScene(index){
+ room=choice=(index+3)%3
+ keep('scene',room)
+ const img=$('#scene')
+ img.src=['media/lake.jpg','media/frame4.jpg','media/frame6.jpg'][room]
+ img.alt=rooms[room][1]
+ $('#room').textContent=rooms[room][1];$('#serial').textContent='0'+(room+1)
+ if(!reduce)$('#setting').animate([{opacity:.28},{opacity:1}],{duration:740})
+ points();paint(0)
+}
+$('#prev').onclick=()=>switchScene(room-1)
+$('#next').onclick=()=>switchScene(room+1)
+window.addEventListener('resize',points)
+window.addEventListener('pointermove',e=>{
+ if(reduce||mobile()||dialog.open)return
+ $('#setting').style.setProperty('--mx',((.5-e.clientX/innerWidth)*12)+'px')
+ $('#setting').style.setProperty('--my',((.5-e.clientY/innerHeight)*9)+'px')
+})
+function paint(t){
+ const c=ctx,{sin,cos,PI}=Math
+ c.setTransform(1.5,0,0,1.5,0,0);c.clearRect(0,0,1280,720)
+ function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,PI*2);c.fill()}
+ if(room===0){
+  c.save();c.translate(623,586);c.scale(1.29,1.29)
+  oval(27,0,115,7,'#1028265c');oval(0,0,38,4,'#10282694');oval(95,0,32,3,'#10282694')
+  LakeActors.cat(c,95,0,-1,0,0,.78+.17*cos(t*1.65),t,0)
+  LakeActors.person(c,0,0,1,0,0,.985+.015*sin(t*2.53),t,0)
+  if(catActive){c.fillStyle='#ffdc8e';c.font='20px Georgia';c.fillText('♥',93,-58+sin(t*3)*3)}
+  c.restore()
+  for(let i=0;i<130;i++){
+   const x=401+(i*87.392)%660+3*sin(t+i),y=365+(i*19.756)%124
+   oval(x,y,1+5*(1+sin(i*8.96+t*1.14)),.67,'rgba(255,246,189,'+(.22+.22*sin(t*2.18+i))+')')
+  }
+  for(let j=0;j<4;j++){
+    const x=1310-(t*23+j*43)%1550,y=87+sin(j*2)*21+7*sin(.7*t+j)
+    const dy=9*sin(5*t+j)
+    c.beginPath();c.moveTo(x-13,y+dy);c.quadraticCurveTo(x-5,y-5,x,y);c.quadraticCurveTo(x+4,y-5,x+13,y+dy);c.quadraticCurveTo(x+6,y-1,x,y+3);c.fillStyle='#fff9d9';c.fill()
+  }
+ }
+ for(let j=0;j<83;j++){
+  const x=(j*61.92+t*6)%1300+14*sin(t*.68+j), y=218+(j*87.314+34500-t*(3+j%6))%425
+  c.globalAlpha=.48+.41*cos(j+t*1.7)
+  oval(x,y,.75+j%3*.48,1.28,'#fff9b8')
+  if(j%5===0)oval(x,y,4.6,4.6,'#fff59540')
+ }
+ c.globalAlpha=1
+}
+function raf(tm){
+ if(!document.hidden&&!dialog.open&&tm-tick>39){tick=tm;paint(tm/1000);if(sound)LakeSound.step(.34,0,false)}
+ requestAnimationFrame(raf)
+}
+function toggle(v){
+ if(v&&$('#page audio'))$('#page audio').pause()
+ sound=v
+ if(v)LakeSound.start()
+ LakeSound.mute(!v)
+ $('#soundLabel').textContent=v?'声音开':'声音关'
+ $('#ambient').setAttribute('aria-pressed',String(v))
+ if($('#env'))$('#env').textContent=v?'关闭环境声':'开启环境声'
+}
+$('#ambient').onclick=()=>toggle(!sound)
+function stopMedia(){
+ all('#page audio,#page video').forEach(v=>v.pause())
+ LakeSound.mute(!sound)
+}
+function show(id){
+ stopMedia()
+ const num=chapters.findIndex(ch=>ch[0]===id)
+ $('#folio').textContent=num<0?'YANYUAN　/　2026':'0'+(num+1)+'　/　08'
+ $('#menuBack').style.visibility=id==='menu'?'hidden':'visible'
+ if(id==='menu'){
+  page.innerHTML=`<h2 id="sectionTitle">展览目录</h2><p>从任意一处出发，按自己的节奏走。</p><div class="index">${chapters.map(([key,label,sym],i)=>`<button data-page="${key}"><span>0${i+1}</span>${icon(sym)}${label}${icon('arrow')}</button>`).join('')}</div>`
+ }else if(id==='walk'){
+  page.innerHTML=`<h2 id="sectionTitle">去哪里走走？</h2>
+   <div class="three choose">${rooms.map(([,name,img],i)=>`<button data-choice="${i}" class="pick"><img alt="" src="media/${img}.jpg"><strong>${name}</strong></button>`).join('')}</div>
+   <p id="roomText"></p><h3>选择漫游者</h3>
+   <div class="three choose">${['白衬衫','杏色上衣','青色棒球帽'].map((name,i)=>`<button class="pick look" data-look="${i}"><img src="media/person${i}.png" alt=""><strong>${name}<small>${['无性别','女','男'][i]}</small></strong></button>`).join('')}</div>
+   <div class="row"><button class="go" id="play">进入漫游 ${icon('arrow')}</button><button class="link" id="auto">自动漫步</button><a class="link" href="eight/">特别篇 · 八景五猫 ↗</a></div>
+   <p class="fine">方向键或 A / D 移动，停留或按 E 互动。空格自动走，M 看手记，P 拍照。走到道路两端按 E 可以换区。手机可长按箭头，横屏效果更好。进度保存在当前浏览器。</p>`
+  function refresh(){
+   all('[data-choice]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(choice===i));b.onclick=()=>{choice=i;refresh()}})
+   all('[data-look]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(look===i));b.onclick=()=>{look=i;keep('look',look);refresh()}})
+   $('#roomText').textContent=rooms[choice][3]
+  }
+  refresh()
+  function start(auto){
+    keep('scene',choice);keep('look',look)
+    location.href='walk/index.html?unit='+rooms[choice][0]+'&look='+look+'&auto='+auto
+  }
+  $('#play').onclick=()=>start(0);$('#auto').onclick=()=>start(1)
+ }else if(id==='data'){
+  page.innerHTML=`<h2 id="sectionTitle">四十幅光影习作</h2><p>五组色彩，每组八幅。打开一幅画，查看镜头笔记、配色和可复现的绘画种子。</p>
+  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv" download class="link">互动与音画清单 ↓</a></div>
+  <div class="tabs">${['全部',...new Set(studies.map(o=>o.family))].map((f,i)=>`<button data-family="${i?f:''}">${f}</button>`).join('')}</div><div class="grid"></div><p class="fine">图像与原始参数来自 psychologister / weiming-gallery · b33530e。可对照同编号原图和镜头记录。</p>`
+  const list=()=>{
+   all('[data-family]').forEach(b=>{b.setAttribute('aria-pressed',String(filter===b.dataset.family));b.onclick=()=>{filter=b.dataset.family;list()}})
+   $('.grid').innerHTML=studies.filter(o=>!filter||filter===o.family).map(o=>`<button data-shot="${o.id}"><img loading="lazy" src="studies/thumbs/${o.id}.jpg" alt="">${o.id}　${o.title}</button>`).join('')
+  };list()
+ }else{
+  page.innerHTML=pages[id]
+  if(id==='audio'){
+   $('#env').textContent=sound?'关闭环境声':'开启环境声'
+   $('#env').onclick=()=>toggle(!sound)
+   all('[data-cue]').forEach(b=>b.onclick=()=>{$('#page audio').pause();toggle(true);LakeSound.cue(b.dataset.cue)})
+  }
+  const player=$('#page video,#page audio')
+  if(player){player.onplay=()=>LakeSound.mute(true);player.onpause=()=>LakeSound.mute(!sound)}
+  if(id==='film')player.play().catch(()=>{})
+ }
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ $('#dismiss').focus({preventScroll:true})
+}
+function detail(id){
+ const o=studies.find(o=>o.id===id)
+ page.innerHTML=`<h2 id="sectionTitle">${id}　${o.title}</h2><p>${o.note}</p><img src="studies/images/${id}.jpg" alt="${o.title}"><p class="fine">${o.family}　/　${o.palette}　/　种子 ${o.seed}　/　地平线 ${o.horizon}</p><div class="row"><button class="go" data-page="data">返回档案</button><a download class="link" href="studies/images/${id}.jpg">下载图像 ↓</a></div>`
+ dialog.scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.page)show(b.dataset.page)
+ if(b.dataset.shot)detail(b.dataset.shot)
+ if(b.dataset.room){choice=+b.dataset.room;show('walk')}
+})
+$('#dismiss').onclick=()=>dialog.close()
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
+dialog.onclose=stopMedia
+window.addEventListener('keydown',e=>{
+ if(dialog.open||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight')switchScene(room+1)
+ if(e.key==='ArrowLeft')switchScene(room-1)
+})
+look=last('look')%3;switchScene(last('scene')%3)
+if(!reduce)requestAnimationFrame(raf)
+setInterval(()=>{if(sound&&(dialog.open||reduce)&&!document.hidden)LakeSound.step(.4,0,false)},200)
+if(location.hash.startsWith('#walk-')){
+ const [,u,n]=location.hash.split('-');look=Number(n)%3||0
+ choice=Math.max(0,rooms.findIndex(r=>r[0]===u));show('walk')
+ try{history.replaceState(null,'',location.pathname)}catch{}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&dialog.open)dialog.close()})
+
