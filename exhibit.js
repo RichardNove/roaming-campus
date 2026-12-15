@@ -93,34 +93,105 @@ function stopMedia(){
  all('#page audio,#page video').forEach(v=>v.pause())
  LakeSound.mute(!sound)
 }
+let longWalk=true
+const joinWalk=(id,auto=0)=>'journey/index.html?look='+look+'&auto='+auto+(id?'&from='+id:'')
+function journeyPicker(){
+ const stops=window.routeNotes
+ let from='',stored=null,here=-1,photos=[]
+ try{
+   const prior=JSON.parse(localStorage.getItem('lake-warm-ten-v1'))
+   if(prior?.memories?.length===stops.length&&Number.isFinite(prior.x)){
+     stored=prior
+     photos=prior.memories.map(s=>typeof s==='string'&&s.startsWith('data:image/jpeg'))
+     const distance=s=>Math.abs(s.x-70-prior.x)
+     here=LakeRoute.scenes.reduce((best,s,i,list)=>distance(s)<distance(list[best])?i:best,0)
+   }
+ }catch{}
+ const count=photos.filter(Boolean).length
+ page.innerHTML=`<div class="chooser"><h2 id="sectionTitle">去哪里走走？</h2>
+ <div class="tabs" id="modes"><button id="longMode">燕园十景</button><button id="shortMode">分区漫游</button></div></div>
+ <section id="roll">
+ <div class="land" aria-live="polite">
+ <img id="sample" alt=""><div><small id="stamp"></small><strong id="stopName"></strong><span id="stopIntro"></span></div>
+ </div>
+ <div class="trailHead"><span>选择出发点</span>
+ <button id="continue" aria-pressed="true">${stored?'继续上次 · '+stops[here][1]+'　'+count+'/10':'全程 · 约 5 分钟'}</button></div>
+ <div class="stops" role="group" aria-label="十景出发点">${stops.map(([id,name,place],i)=>`<button data-start="${id}" aria-label="第${i+1}站 ${name}，${place}${photos[i]?'，已拍照':''}" title="${place}"><img src="media/thumb-${id}.jpg" alt="">${photos[i]?'<i aria-hidden="true">✓</i>':''}<span>${name}</span></button>`).join('')}</div>
+ </section>
+ <section id="short">
+ <div class="three choose">${rooms.map(([,name,img],i)=>`<button data-choice="${i}" class="pick"><img alt="" src="media/${img}.jpg"><strong>${name}</strong></button>`).join('')}</div>
+ <p id="roomText"></p></section>
+ <h3 class="who">选择漫游者</h3>
+ <div class="three choose">${['白衬衫','杏色上衣','青色棒球帽'].map((name,i)=>`<button class="pick look" data-look="${i}"><img src="media/person${i}.png" alt=""><strong>${name}<small>${['无性别','女','男'][i]}</small></strong></button>`).join('')}</div>
+ <div class="row"><button class="go" id="play">进入漫游 ${icon('arrow')}</button><button class="link" id="auto">自动漫步</button><a class="legacy" href="eight/index.html">回看八景版 ↗</a></div>
+ <p class="fine" id="instructions"></p>`
+ function refresh(){
+   $('#roll').hidden=!longWalk;$('#short').hidden=longWalk
+   $('#longMode').setAttribute('aria-pressed',String(longWalk))
+   $('#shortMode').setAttribute('aria-pressed',String(!longWalk))
+   $('#continue').setAttribute('aria-pressed',String(!from))
+   all('[data-start]').forEach(b=>b.setAttribute('aria-pressed',String(from===b.dataset.start)))
+   all('[data-choice]').forEach((b,i)=>b.setAttribute('aria-pressed',String(choice===i)))
+   all('[data-look]').forEach((b,i)=>b.setAttribute('aria-pressed',String(look===i)))
+   $('#roomText').textContent=rooms[choice][3]
+   const i=from?stops.findIndex(row=>row[0]===from):here
+   const stop=stops[i]
+   $('#sample').src='media/stop-'+(stop?stop[0]:'Y61')+'.jpg'
+   $('#sample').alt=stop?stop[2]:'燕南园的竹径和小灯'
+   $('#stamp').textContent=stop?(from?'第 '+(i+1)+' 站':'上次停在第 '+(i+1)+' 站')+'　 /　 '+stop[4]:'十处风景　 /　 五只猫'
+   $('#stopName').textContent=stop?stop[1]:'陪猫走到天黑'
+   $('#stopIntro').textContent=stop?stop[2]+'　·　'+stop[3]:'从二教出发，去燕南园点亮竹径，再走到西门。'
+   $('#auto').textContent=longWalk&&!from&&count===10?'自动重游全程':'自动漫步'
+   $('#instructions').textContent=(mobile()?'按住左右箭头行走，点猫互动，轻触手记换路线。':'方向键行走，E 互动，空格自动走，M 翻手记或换路线。')+(longWalk?(from?'从这里出发会更新位置和天色，已拍照片保留。':'停一停，也能和猫留下合影。'):'走到道路两端可以换区。')
+ }
+ $('#longMode').onclick=()=>{longWalk=true;refresh()}
+ $('#shortMode').onclick=()=>{longWalk=false;refresh()}
+ $('#continue').onclick=()=>{from='';refresh()}
+ all('[data-start]').forEach(b=>b.onclick=()=>{from=b.dataset.start;refresh()})
+ all('[data-choice]').forEach((b,i)=>b.onclick=()=>{choice=i;refresh()})
+ all('[data-look]').forEach((b,i)=>b.onclick=()=>{look=i;keep('look',look);refresh()})
+ refresh()
+ function start(auto){
+   keep('scene',choice);keep('look',look)
+   location.href=longWalk?joinWalk(from,auto):'walk/index.html?unit='+rooms[choice][0]+'&look='+look+'&auto='+auto
+ }
+ $('#play').onclick=()=>start(0);$('#auto').onclick=()=>start(1)
+}
+function tenArchive(){
+ const shots=window.routeNotes
+ page.innerHTML=`<h2 id="sectionTitle">燕园十景</h2><p>沿路拍下的十个瞬间。打开一张，读一行手记，或走进画面与猫相遇。</p>
+ <div class="tabs" id="archive"><button aria-pressed="true">十景实录</button><button data-page="data">四十幅光影习作</button></div>
+ <div class="grid tenGrid">${shots.map(([id,title,where,act,cat],i)=>`<button data-still="${i}"><img src="media/stop-${id}.jpg" alt="${where}">${String(i+1).padStart(2,'0')}　${title}<small>${cat}</small></button>`).join('')}</div>
+ <div class="row"><a class="link" href="media/route.csv" download>十景数据 CSV ↓</a><a class="link" href="media/route.json" download>十景数据 JSON ↓</a></div>
+ <p class="fine">取自本版自动漫步的实际画面。地点和动物的行为经过艺术编排。</p>`
+ function view(i){
+   const [id,title,where,act,cat]=shots[i],src='media/stop-'+id+'.jpg'
+   page.innerHTML=`<div class="chooser"><h2 id="sectionTitle">${title}</h2><button data-page="ten">返回十景</button></div>
+   <img src="${src}" alt="${where}，${act}"><p>${LakeRoute.scenes[i].note}</p>
+   <p class="fine">${i+1} / 10　 ·　${where}　 ·　${cat}</p>
+   <div class="row"><a class="go" href="${joinWalk(id)}">走进画面 ${icon('arrow')}</a><a class="link" href="${src}" download>下载原图 ↓</a>
+   <button class="link" id="backShot">上一景</button><button class="link" id="nextShot">下一景</button></div>`
+   $('#backShot').onclick=()=>view((i+9)%10)
+   $('#nextShot').onclick=()=>view((i+1)%10)
+   dialog.scrollTop=0
+ }
+ all('[data-still]').forEach(b=>b.onclick=()=>view(+b.dataset.still))
+}
+
 function show(id){
  stopMedia()
- const num=chapters.findIndex(ch=>ch[0]===id)
+ const num=chapters.findIndex(ch=>ch[0]===(id==='ten'?'data':id))
  $('#folio').textContent=num<0?'YANYUAN　/　2026':'0'+(num+1)+'　/　08'
  $('#menuBack').style.visibility=id==='menu'?'hidden':'visible'
  if(id==='menu'){
   page.innerHTML=`<h2 id="sectionTitle">展览目录</h2><p>从任意一处出发，按自己的节奏走。</p><div class="index">${chapters.map(([key,label,sym],i)=>`<button data-page="${key}"><span>0${i+1}</span>${icon(sym)}${label}${icon('arrow')}</button>`).join('')}</div>`
  }else if(id==='walk'){
-  page.innerHTML=`<h2 id="sectionTitle">去哪里走走？</h2>
-   <div class="three choose">${rooms.map(([,name,img],i)=>`<button data-choice="${i}" class="pick"><img alt="" src="media/${img}.jpg"><strong>${name}</strong></button>`).join('')}</div>
-   <p id="roomText"></p><h3>选择漫游者</h3>
-   <div class="three choose">${['白衬衫','杏色上衣','青色棒球帽'].map((name,i)=>`<button class="pick look" data-look="${i}"><img src="media/person${i}.png" alt=""><strong>${name}<small>${['无性别','女','男'][i]}</small></strong></button>`).join('')}</div>
-   <div class="row"><button class="go" id="play">进入漫游 ${icon('arrow')}</button><button class="link" id="auto">自动漫步</button><a class="link" href="eight/">特别篇 · 八景五猫 ↗</a></div>
-   <p class="fine">方向键或 A / D 移动，停留或按 E 互动。空格自动走，M 看手记，P 拍照。走到道路两端按 E 可以换区。手机可长按箭头，横屏效果更好。进度保存在当前浏览器。</p>`
-  function refresh(){
-   all('[data-choice]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(choice===i));b.onclick=()=>{choice=i;refresh()}})
-   all('[data-look]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(look===i));b.onclick=()=>{look=i;keep('look',look);refresh()}})
-   $('#roomText').textContent=rooms[choice][3]
-  }
-  refresh()
-  function start(auto){
-    keep('scene',choice);keep('look',look)
-    location.href='walk/index.html?unit='+rooms[choice][0]+'&look='+look+'&auto='+auto
-  }
-  $('#play').onclick=()=>start(0);$('#auto').onclick=()=>start(1)
+  journeyPicker()
+ }else if(id==='ten'){
+  tenArchive()
  }else if(id==='data'){
-  page.innerHTML=`<h2 id="sectionTitle">四十幅光影习作</h2><p>五组色彩，每组八幅。打开一幅画，查看镜头笔记、配色和可复现的绘画种子。</p>
-  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv" download class="link">互动与音画清单 ↓</a></div>
+  page.innerHTML=`<h2 id="sectionTitle">四十幅光影习作</h2><div class="tabs" id="archive"><button data-page="ten">十景实录</button><button aria-pressed="true">四十幅光影习作</button></div><p>五组色彩，每组八幅。打开一幅画，查看镜头笔记、配色和可复现的绘画种子。</p>
+  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv?v=18d3e22" download class="link">互动与音画清单 ↓</a><a class="link" href="media/route.csv" download>十景与猫咪 CSV ↓</a></div>
   <div class="tabs">${['全部',...new Set(studies.map(o=>o.family))].map((f,i)=>`<button data-family="${i?f:''}">${f}</button>`).join('')}</div><div class="grid"></div><p class="fine">图像与原始参数来自 psychologister / weiming-gallery · b33530e。可对照同编号原图和镜头记录。</p>`
   const list=()=>{
    all('[data-family]').forEach(b=>{b.setAttribute('aria-pressed',String(filter===b.dataset.family));b.onclick=()=>{filter=b.dataset.family;list()}})
@@ -150,7 +221,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.page)show(b.dataset.page)
  if(b.dataset.shot)detail(b.dataset.shot)
- if(b.dataset.room){choice=+b.dataset.room;show('walk')}
+ if(b.dataset.room){longWalk=false;choice=+b.dataset.room;show('walk')}
 })
 $('#dismiss').onclick=()=>dialog.close()
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
@@ -163,10 +234,14 @@ window.addEventListener('keydown',e=>{
 look=last('look')%3;switchScene(last('scene')%3)
 if(!reduce)requestAnimationFrame(raf)
 setInterval(()=>{if(sound&&(dialog.open||reduce)&&!document.hidden)LakeSound.step(.4,0,false)},200)
+if(location.hash.startsWith('#journey-')){
+ look=Number(location.hash.split('-').pop())%3||0;longWalk=true;show('walk')
+ try{history.replaceState(null,'',location.pathname)}catch{}
+}
 if(location.hash.startsWith('#walk-')){
+ longWalk=false
  const [,u,n]=location.hash.split('-');look=Number(n)%3||0
  choice=Math.max(0,rooms.findIndex(r=>r[0]===u));show('walk')
  try{history.replaceState(null,'',location.pathname)}catch{}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&dialog.open)dialog.close()})
-

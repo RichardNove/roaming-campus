@@ -93,3 +93,62 @@ dialog button:hover,dialog a:hover{color:#b45727}
 @media(max-height:560px) and (orientation:landscape){#intro{top:46%;transform:translateY(-50%)}.actions{margin-top:10px}.hint,.overline,.film small{display:none}.cycle{margin-left:auto;width:auto}.brand{font-size:14px}h1 img{width:38vh}#intro p{font-size:14px}.pin em{font-size:10px;padding:4px 8px}.pin i{height:10px}.primary{font-size:13px;height:39px}header{top:6px}footer{bottom:10px}.cycle button{width:31px;height:31px}.cycle strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
 .pin em{white-space:nowrap}.catspot{height:15%}@media(max-aspect-ratio:1/1){.catspot{width:46%;top:76%!important}.catspot span{display:none}.pin{z-index:3}.pin em{padding:5px 8px}}@media(max-height:695px) and (orientation:portrait){#intro{top:13%}#intro p{font-size:14px}.actions{margin-top:10px}h1 img{width:26vh}.pin i{height:8px}}
+
+
+.chooser,.trailHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chooser{margin-bottom:14px}.chooser .tabs{margin:0}
+.land{position:relative;border-radius:11px;overflow:hidden;height:clamp(146px,23vh,232px);background:#204237}
+#page .land img{height:100%;object-fit:cover;object-position:50% 75%}
+.land>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;justify-content:center;color:#fff8e1;padding-left:4%;background:linear-gradient(90deg,#042822eb, #082820a3 32%,transparent 57%);text-shadow:0 1px 5px #123326}
+.land strong{font:clamp(23px,2.2vw,37px) var(--serif);letter-spacing:.11em}
+.land small{color:#ffe1a6;letter-spacing:.12em}.land span{font-size:14px}
+.trailHead{font-size:14px;margin:10px 0 7px}
+#continue{font-size:13px;line-height:1.65;color:#59695d;border-bottom:1px dotted currentColor}
+#continue[aria-pressed=true]{color:#1f644f;border-color:transparent}
+.stops{display:grid;grid-template-columns:repeat(10,1fr);gap:9px}
+.stops button{display:block;font-size:12px;text-align:center;position:relative;color:#465c50;line-height:1.55;min-width:0}
+.stops span{display:block;margin-top:4px}
+#page .stops img{aspect-ratio:16/10;object-fit:cover;border-radius:6px}
+#page .stops button:is(:hover,[aria-pressed=true]) img{outline:2px solid #246350;outline-offset:2px}
+.stops button[aria-pressed=true]{color:#16533e;font-weight:bold}
+.stops i{font:12px/17px Arial;display:block;position:absolute;top:3px;right:3px;width:17px;text-align:center;border-radius:100%;background:#fff4c8;color:#17463a}
+#page .who{font-size:17px;margin:12px 0 6px}.who+.choose{margin:5px 0 0}
+.legacy{font-size:13px;color:#54665a;margin:14px 0 0 auto;text-decoration:underline;text-underline-offset:5px}
+#page #instructions{line-height:1.6;margin-bottom:0}
+#page .tenGrid{grid-template-columns:repeat(3,1fr)}
+.tenGrid small{margin-left:9px;color:#6b775a}
+@media(min-width:761px) and (max-height:830px){
+ #modal:has(.chooser) #page{padding-top:12px}
+ #modal:has(.chooser) .bar{height:48px}
+ #modal:has(.chooser) #sheet{padding-bottom:19px}
+ .chooser{margin-bottom:9px}#page .who{margin:9px 0 2px;font-size:16px}
+ #page .look img{height:66px}
+ #page #instructions{margin-top:8px}
+}
+@media(max-width:760px){
+ .chooser{flex-wrap:wrap}.chooser .tabs button{font-size:13px;padding:5px 12px}
+ #page .chooser h2{font-size:26px}.land>div{justify-content:flex-end;padding:0 9px 10px 13px;gap:3px;background:linear-gradient(0deg,#03231ef5 3%,#052b255e 46%,transparent 80%)}
+ .land span,.land small{font-size:11px}.land strong{font-size:21px}
+ .legacy{margin:4px 0 0}
+ .stops{grid-template-columns:repeat(5,1fr);gap:6px 9px}
+ .stops button{font-size:11px}.stops span{margin-top:2px}
+ #page .tenGrid{grid-template-columns:repeat(2,1fr)}
+ .tenGrid small{display:none}
+ #modal:has(.chooser) #page{padding-top:10px}
+ #modal:has(.chooser) .bar{height:48px}
+ #page .who{margin-top:8px;font-size:15px}
+ #page .look img{height:54px}
+ #page .look{gap:0;padding:4px}
+}
+@media(max-width:460px){
+ #modal:has(.chooser){max-height:95dvh;width:95vw}
+ .chooser{gap:5px;margin-bottom:9px}
+ .land{height:139px}
+ #page .look strong{font-size:11px}
+ #page .look small{font-size:10px}
+ .trailHead,#continue{font-size:12px}
+ #page .row:has(#play){gap:7px}
+ #play,#auto{font-size:13px;padding:10px 13px}
+ #page .legacy{font-size:11px;margin:14px 0 0 auto}
+ #page #instructions{font-size:12px}
+}

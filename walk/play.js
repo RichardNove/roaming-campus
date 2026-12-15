@@ -15,6 +15,11 @@ $('#lake').setAttribute('aria-label',label+'互动漫步')
 const exitTo=fragment=>{if(ready)save();location.href='../index.html'+fragment}
 $('#leave').onclick=()=>exitTo('')
 $('#switch').onclick=$('#nextRoom').onclick=()=>exitTo('#walk-'+unit+'-'+window.outfit)
+$('#toRoll').textContent=args.has('back')?'回到十景':'去燕园十景'
+$('#toRoll').onclick=()=>{
+ const from={lake:'A05',garden:'C06',ginkgo:'T02'}[unit]
+ save();location.href='../journey/index.html?look='+window.outfit+'&mute='+Number(muted)+(args.has('back')?'':'&from='+from)
+}
 const icons={
  leave:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
  switch:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',
@@ -45,7 +50,7 @@ const nearbyRoom=()=>g.x<204?-1:g.x>length+1010?1:0
 function gate(offset){
  const i=(order.indexOf(unit)+offset+3)%3
  save()
- location.href=location.pathname.split('/').pop()+'?unit='+order[i]+'&look='+window.outfit+'&mute='+Number(muted)+'&entry='+(offset>0?'west':'east')
+ location.href=location.pathname.split('/').pop()+'?unit='+order[i]+'&look='+window.outfit+'&mute='+Number(muted)+(args.has('back')?'&back=1':'')+'&entry='+(offset>0?'west':'east')
 }
 let ready=false,muted=false,arr=[],g,draw,shown=-1,wordsUntil=0,lastFrame=0,fast=false,snap=-1,automatic=false,aim=null,duration=0
 const keys=new Set(),pointer=new Map()
@@ -238,7 +243,7 @@ function openBook(){
 function page(which){
  const view=$('#preview'),shelf=$('#memories'),guide=$('#guide')
  $('#nextRoom').hidden=which>=0;view.hidden=which===-1;shelf.hidden=which!==-1;$('#tips').hidden=!view.hidden
- $('#restart').hidden=!view.hidden
+ $('#toRoll').hidden=which>=0;$('#restart').hidden=!view.hidden
  $('#tag').textContent=label+' · 散步手记　 '+size()+' / '+total
  if(which>=0){
    $('#tag').textContent=label+' · '+scenes[which].place
@@ -352,7 +357,7 @@ async function boot(){
  begin(true);draw(g);ready=true
  if(args.get('auto')==='1'&&size()<total){setAuto(true);audioOn()}
  else if(args.get('auto')==='1')words('这里的手记已经集齐。打开手记可以重新散步。',4)
- if(location.search)try{history.replaceState(null,'',location.href.split('?')[0]+'?unit='+unit+'&look='+window.outfit)}catch{}
+ if(location.search)try{history.replaceState(null,'',location.href.split('?')[0]+'?unit='+unit+'&look='+window.outfit+(args.has('back')?'&back=1':''))}catch{}
  if(args.get('mute')==='1')$('#sound').click()
  $('#load').style.opacity=0
  setTimeout(()=>$('#load').hidden=true,560)
