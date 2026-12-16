@@ -20,43 +20,111 @@ const mobile=()=>innerWidth<=760||innerHeight>=innerWidth
 function points(){
  catActive=false
  const portrait=mobile()&&innerHeight>innerWidth
- const coords=portrait?[[17,58],[82,54],[84,71],[49,61],[16,73]]:innerWidth<1000?[[49,28],[79,34],[88,68],[61,51],[68,83]]:[[44,34],[81,32],[88,72],[56,52],[69,81]]
+ const coords=portrait?[[17,58],[82,54],[84,70],[50,60],[16,71]]:innerWidth<1000?[[49,28],[79,34],[88,68],[61,51],[68,83]]:[[44,34],[81,32],[88,72],[56,52],[69,81]]
  $('#markers').innerHTML=[0,1,3,4,6].map((key,i)=>{
   const [id,label,sym]=chapters[key], [x,y]=coords[i]
   return `<button class="pin" style="--x:${x}%;--y:${y}%;--d:-${i*.64}s" data-page="${id}"><em>${icon(sym)}${label}</em><i></i><b></b></button>`
- }).join('')+`<button aria-label="和猫一起漫游" class="catspot" data-page="walk" style="left:${room===0?54:48}%;top:76%"><span>和猫一起漫游</span></button>`
+ }).join('')+`<button aria-label="和猫一起漫游" class="catspot" data-page="walk"><span>和猫一起漫游</span></button>`
  $('.catspot').onpointerenter=()=>catActive=true
  $('.catspot').onpointerleave=()=>catActive=false
 }
-function switchScene(index){
- room=choice=(index+3)%3
- keep('scene',room)
- const img=$('#scene')
- img.src=['media/lake.jpg','media/frame4.jpg','media/frame6.jpg'][room]
- img.alt=rooms[room][1]
- $('#room').textContent=rooms[room][1];$('#serial').textContent='0'+(room+1)
- if(!reduce)$('#setting').animate([{opacity:.28},{opacity:1}],{duration:740})
- points();paint(0)
+// All cover artwork uses the same 1280 × 720 stage. On phones the painter
+// renders x=410..950 separately, so no landscape screenshot needs enlarging.
+const tallScreen=matchMedia('(max-aspect-ratio:3/4)')
+const covers=[
+ ['media/lake.jpg','media/home-lake-tall.webp','穿白衬衫的漫游者在湖边蹲下，摸摸石桥前的橘猫。'],
+ ['media/home-ginkgo.webp','media/home-ginkgo-tall.webp','教学楼外的银杏树下，一片金黄的叶子落到女孩手上。'],
+ ['media/home-garden.webp','media/home-garden-tall.webp','草坪边，戴青色棒球帽的男孩在树影里轻抚一只黑白猫。']
+]
+let pendingRoom=0,displayTall=tallScreen.matches,requestedTall=displayTall,generation=0
+let stageScale=1,stageLeft=0,stageTop=0
+function fitStage(){
+ const w=can.clientWidth,h=can.clientHeight
+ if(!w||!h)return
+ // Keep the canvas at screen density. Limit work to the visible crop on high-DPI devices.
+ const ratio=Math.min(devicePixelRatio||1,Math.sqrt(5100000/(w*h)),4096/w,4096/h)
+ const cw=Math.round(w*ratio),ch=Math.round(h*ratio)
+ if(can.width!==cw)can.width=cw
+ if(can.height!==ch)can.height=ch
+ stageScale=Math.max(cw/(displayTall?540:1280),ch/720)
+ stageLeft=cw/2-(displayTall?680:640)*stageScale
+ stageTop=(ch-720*stageScale)*.67
+ // Anchor the hit area to the pair even when the browser crops the landscape.
+ const hit=$('.catspot')
+ if(hit){
+   hit.style.left=(stageLeft+688*stageScale)*100/cw+'%'
+   hit.style.top=(stageTop+535*stageScale)*100/ch+'%'
+ }
 }
-$('#prev').onclick=()=>switchScene(room-1)
-$('#next').onclick=()=>switchScene(room+1)
-window.addEventListener('resize',points)
+async function switchScene(index){
+ const next=(index+3)%3,seq=++generation
+ const tall=tallScreen.matches,src=covers[next][Number(tall)]
+ pendingRoom=next;requestedTall=tall
+ const img=new Image()
+ img.id='scene';img.alt=covers[next][2];img.fetchPriority='high';img.src=src
+ try{await img.decode()}
+ catch{
+   if(seq!==generation)return
+   if(!img.naturalWidth){
+     img.src=covers[next][0]
+     try{await img.decode()}catch{if(!img.naturalWidth)return}
+   }
+ }
+ if(seq!==generation)return
+ const changed=$('#scene').hasAttribute('src')&&room!==next
+ displayTall=img.naturalHeight>img.naturalWidth
+ room=next
+ if(!dialog.open)choice=next
+ keep('scene',room)
+ $('#scene').replaceWith(img)
+ $('#room').textContent=rooms[room][1];$('#serial').textContent='0'+(room+1)
+ if(!reduce&&changed)$('#setting').animate([{opacity:.58},{opacity:1}],{duration:400})
+ points();fitStage();paint(reduce?0:performance.now()/1000)
+}
+$('#prev').onclick=()=>switchScene(pendingRoom-1)
+$('#next').onclick=()=>switchScene(pendingRoom+1)
+window.addEventListener('resize',()=>{
+ points();fitStage();paint(reduce?0:performance.now()/1000)
+ if(tallScreen.matches!==requestedTall)switchScene(pendingRoom)
+})
 window.addEventListener('pointermove',e=>{
  if(reduce||mobile()||dialog.open)return
  $('#setting').style.setProperty('--mx',((.5-e.clientX/innerWidth)*12)+'px')
  $('#setting').style.setProperty('--my',((.5-e.clientY/innerHeight)*9)+'px')
 })
+function ginkgoLeaf(c,x,y,r,a){
+ c.save();c.translate(x,y);c.rotate(a)
+ c.fillStyle='#ffdf55';c.strokeStyle='#fff0a5';c.lineWidth=Math.max(.35,r*.036)
+ c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-2.74,-1.61);c.lineTo(0,-r*.74)
+ c.arc(0,0,r,-1.48,-.48);c.closePath();c.fill();c.stroke()
+ c.beginPath();c.moveTo(0,r*.24);c.lineTo(0,0);c.lineTo(-r*.45,-r*.61);c.stroke();c.restore()
+}
 function paint(t){
+ if(!$('#scene').hasAttribute('src'))return
  const c=ctx,{sin,cos,PI}=Math
- c.setTransform(1.5,0,0,1.5,0,0);c.clearRect(0,0,1280,720)
+ c.resetTransform();c.clearRect(0,0,can.width,can.height)
+ c.setTransform(stageScale,0,0,stageScale,stageLeft,stageTop)
  function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,PI*2);c.fill()}
+ const autumn=room===1,green=room===2
+ if(autumn){
+  for(let j=0;j<56;j++){
+   const y=(j*86.83+t*(17+j%15))%594-22,x=(j*235.42+122+t*11)%1370-40
+   if(y>367&&x>520&&x<835)continue
+   ginkgoLeaf(c,x+25*sin(t+j),y,3+3*Math.abs(cos(t*.78+j)),j+t*.94)
+  }
+ }
+ // All three pairs use the game rig, including the two outfits and the garden cat.
+ c.save();c.translate(autumn&&displayTall?632:623,autumn?590:586)
+ const size=(autumn?1.07:1.29)*Math.min(1,can.height/(stageScale*526))
+ c.scale(size,size)
+ oval(37,1,117,6,'#10282642');oval(0,0,37,4,'#10282683');oval(95,0,32,3,'#10282690')
+ window.outfit=room
+ LakeActors.cat(c,95,0,-1,0,0,autumn?0:.78+.17*cos(t*1.65),t,green?1:0)
+ LakeActors.person(c,0,0,1,0,0,autumn?1:.985+.015*sin(t*2.53),t,autumn?4:0)
+ if(autumn)ginkgoLeaf(c,54,-112+1.1*sin(t*3),17,.58+.1*sin(t*1.4))
+ if(catActive){c.fillStyle='#ffdc8e';c.font='20px Georgia';c.fillText('♥',93,-58+sin(t*3)*3)}
+ c.restore()
  if(room===0){
-  c.save();c.translate(623,586);c.scale(1.29,1.29)
-  oval(27,0,115,7,'#1028265c');oval(0,0,38,4,'#10282694');oval(95,0,32,3,'#10282694')
-  LakeActors.cat(c,95,0,-1,0,0,.78+.17*cos(t*1.65),t,0)
-  LakeActors.person(c,0,0,1,0,0,.985+.015*sin(t*2.53),t,0)
-  if(catActive){c.fillStyle='#ffdc8e';c.font='20px Georgia';c.fillText('♥',93,-58+sin(t*3)*3)}
-  c.restore()
   for(let i=0;i<130;i++){
    const x=401+(i*87.392)%660+3*sin(t+i),y=365+(i*19.756)%124
    oval(x,y,1+5*(1+sin(i*8.96+t*1.14)),.67,'rgba(255,246,189,'+(.22+.22*sin(t*2.18+i))+')')
@@ -231,7 +299,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')switchScene(room+1)
  if(e.key==='ArrowLeft')switchScene(room-1)
 })
-look=last('look')%3;switchScene(last('scene')%3)
+look=last('look')%3;choice=last('scene')%3;points();fitStage();switchScene(choice)
 if(!reduce)requestAnimationFrame(raf)
 setInterval(()=>{if(sound&&(dialog.open||reduce)&&!document.hidden)LakeSound.step(.4,0,false)},200)
 if(location.hash.startsWith('#journey-')){
