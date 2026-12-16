@@ -151,3 +151,61 @@ dialog button:hover,dialog a:hover{color:#b45727}
  #page .legacy{font-size:11px;margin:14px 0 0 auto}
  #page #instructions{font-size:12px}
 }
+
+/* Exhibition notebook, key visual and floor plan */
+#page .kicker{display:block;letter-spacing:.18em;font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;color:#866038;margin-bottom:6px}
+#page .sub{font:19px/1.7 var(--serif);letter-spacing:.08em;margin:3px 0 22px}
+.essay .prose{max-width:42em;margin:0 auto}
+#page .spread{aspect-ratio:3.2;object-fit:cover;object-position:center 61%}
+#page :is(.prose,.venue,.artwork) p:not(.sub){margin:8px 0 12px;color:#425d54}
+#page .prose p{font-size:clamp(15px,1.4vw,17px);line-height:2}
+#page .prose h3{display:flex;align-items:center;gap:14px;margin-top:28px}
+.prose h3:after{content:"";height:1px;background:#d2d6c1;flex:1}
+.artwork{display:grid;grid-template-columns:1.12fr 1fr;gap:5%;align-items:center}
+#page .print{display:block;justify-self:center}
+#page .print img{width:auto;max-width:100%;max-height:68vh;max-height:68dvh;box-shadow:0 8px 20px #172f2521;border-radius:3px}
+.venueIndex{display:flex;gap:20px;flex-wrap:wrap;padding:12px 0;border-block:1px solid #d4d6c4;margin:20px 0 25px}
+.venueIndex button{font-size:15px;min-height:35px;gap:8px;flex:1}
+.venueIndex b{font:italic 18px Georgia;color:#925f37}
+.venue section{scroll-margin-top:76px;outline:none}
+.venue figure{margin:0;min-width:0}
+.venue figure>a,.print{display:block;cursor:zoom-in}
+.venue figcaption{color:#5b6e61;font-size:12px;line-height:1.6;margin-top:9px}
+.venue figcaption a{border-bottom:1px solid #a8b39c}
+.floor,.composition{display:grid;grid-template-columns:1.22fr 1fr;gap:4%;align-items:start}
+.floor{align-items:center}
+#page .floor h3{margin:0;font-size:25px}
+#page .floor h4{color:#836139;font:17px var(--serif);margin:13px 0 0}
+#page .floor p{margin:4px 0;font-size:14px;line-height:1.8}
+.unit{border-top:1px solid #ced3bf;padding-top:24px;margin-top:34px}
+.unitTitle{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
+#page .unitTitle h3{margin:0;font-size:28px;letter-spacing:.08em}
+.unitTitle button{font-size:13px;color:#54685c;padding:8px 0}
+#page .composition p{margin:0 0 10px;line-height:1.85}
+#page .soundline{padding:12px 0 0;border-top:1px solid #d0d5c3;font-size:14px}
+.soundline b{font-weight:500;color:#875f34}
+.composition .link{margin-top:5px}
+@media(max-width:800px){
+ .floor,.composition{grid-template-columns:100%;gap:18px}
+ .floor figure,.composition figure{width:100%;max-width:550px;margin:auto}
+ .venueIndex{gap:5px;justify-content:space-between}
+ .venueIndex button{font-size:13px;gap:4px;flex:none}
+ .venueIndex b{font-size:14px}
+ #page .spread{aspect-ratio:2}
+}
+@media(max-width:660px){
+ .artwork{grid-template-columns:100%;gap:21px}
+ #page .print img{max-height:60dvh}
+ #page .artwork .sub{font-size:17px;margin-bottom:8px}
+ .artwork .row{gap:8px}
+ .artwork .go,.artwork .link{margin-top:5px;padding:10px 15px}
+ .venueIndex button{flex-direction:column;gap:0}
+ .venueIndex{margin:12px 0 16px;padding:8px 0}
+ .unit{margin-top:27px}
+ .unitTitle{margin-bottom:10px}
+ #page .unitTitle h3{font-size:24px}
+ .unitTitle button{font-size:12px}
+ #page .kicker{font-size:12px;letter-spacing:.1em}
+ #page .prose .row{gap:6px}
+ .prose .row button{padding:10px 14px}
+}

@@ -10,7 +10,7 @@
     "capture": "media/stop-T02.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 2,
@@ -23,7 +23,7 @@
     "capture": "media/stop-H01.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 3,
@@ -36,7 +36,7 @@
     "capture": "media/stop-Y61.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 4,
@@ -49,7 +49,7 @@
     "capture": "media/stop-A05.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 5,
@@ -62,7 +62,7 @@
     "capture": "media/stop-B07.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 6,
@@ -75,7 +75,7 @@
     "capture": "media/stop-C01.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 7,
@@ -88,7 +88,7 @@
     "capture": "media/stop-C06.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 8,
@@ -101,7 +101,7 @@
     "capture": "media/stop-E07.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 9,
@@ -114,7 +114,7 @@
     "capture": "media/stop-D05.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   },
   {
     "order": 10,
@@ -127,6 +127,6 @@
     "capture": "media/stop-W01.jpg",
     "width": 1600,
     "height": 900,
-    "source": "psychologister/weiming-gallery @ 18d3e22 + exhibition integration"
+    "source": "psychologister/weiming-gallery @ c0d29b2 + exhibition integration"
   }
 ]

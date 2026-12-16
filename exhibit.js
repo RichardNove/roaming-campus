@@ -162,7 +162,7 @@ function stopMedia(){
  LakeSound.mute(!sound)
 }
 let longWalk=true
-const joinWalk=(id,auto=0)=>'journey/index.html?look='+look+'&auto='+auto+(id?'&from='+id:'')
+const joinWalk=(id,auto=0)=>'journey/index.html?v=1217ex&look='+look+'&auto='+auto+(id?'&from='+id:'')
 function journeyPicker(){
  const stops=window.routeNotes
  let from='',stored=null,here=-1,photos=[]
@@ -184,7 +184,7 @@ function journeyPicker(){
  </div>
  <div class="trailHead"><span>选择出发点</span>
  <button id="continue" aria-pressed="true">${stored?'继续上次 · '+stops[here][1]+'　'+count+'/10':'全程 · 约 5 分钟'}</button></div>
- <div class="stops" role="group" aria-label="十景出发点">${stops.map(([id,name,place],i)=>`<button data-start="${id}" aria-label="第${i+1}站 ${name}，${place}${photos[i]?'，已拍照':''}" title="${place}"><img src="media/thumb-${id}.jpg" alt="">${photos[i]?'<i aria-hidden="true">✓</i>':''}<span>${name}</span></button>`).join('')}</div>
+ <div class="stops" role="group" aria-label="十景出发点">${stops.map(([id,name,place],i)=>`<button data-start="${id}" aria-label="第${i+1}站 ${name}，${place}${photos[i]?'，已拍照':''}" title="${place}"><img src="media/thumb-${id}.jpg?v=1217ex" alt="">${photos[i]?'<i aria-hidden="true">✓</i>':''}<span>${name}</span></button>`).join('')}</div>
  </section>
  <section id="short">
  <div class="three choose">${rooms.map(([,name,img],i)=>`<button data-choice="${i}" class="pick"><img alt="" src="media/${img}.jpg"><strong>${name}</strong></button>`).join('')}</div>
@@ -204,13 +204,14 @@ function journeyPicker(){
    $('#roomText').textContent=rooms[choice][3]
    const i=from?stops.findIndex(row=>row[0]===from):here
    const stop=stops[i]
-   $('#sample').src='media/stop-'+(stop?stop[0]:'Y61')+'.jpg'
+   $('#sample').src='media/stop-'+(stop?stop[0]:'Y61')+'.jpg?v=1217ex'
    $('#sample').alt=stop?stop[2]:'燕南园的竹径和小灯'
    $('#stamp').textContent=stop?(from?'第 '+(i+1)+' 站':'上次停在第 '+(i+1)+' 站')+'　 /　 '+stop[4]:'十处风景　 /　 五只猫'
    $('#stopName').textContent=stop?stop[1]:'陪猫走到天黑'
    $('#stopIntro').textContent=stop?stop[2]+'　·　'+stop[3]:'从二教出发，去燕南园点亮竹径，再走到西门。'
    $('#auto').textContent=longWalk&&!from&&count===10?'自动重游全程':'自动漫步'
-   $('#instructions').textContent=(mobile()?'按住左右箭头行走，点猫互动，轻触手记换路线。':'方向键行走，E 互动，空格自动走，M 翻手记或换路线。')+(longWalk?(from?'从这里出发会更新位置和天色，已拍照片保留。':'停一停，也能和猫留下合影。'):'走到道路两端可以换区。')
+   const hint=mobile()?'按住箭头行走，点猫互动。点步速切换快慢，点选景查看照片。':'方向键行走，E 互动，空格自动走，V 调速，M 查看照片，数字键 1–9、0 选景。'
+   $('#instructions').textContent=(longWalk?hint:mobile()?'按住左右箭头行走，点猫互动，轻触手记换路线。':'方向键行走，E 互动，空格自动走，M 翻手记或换路线。')+(longWalk?(from?'从这里出发会更新位置和天色，已拍照片保留。':'停一停，也能和猫留下合影。'):'走到道路两端可以换区。')
  }
  $('#longMode').onclick=()=>{longWalk=true;refresh()}
  $('#shortMode').onclick=()=>{longWalk=false;refresh()}
@@ -229,11 +230,11 @@ function tenArchive(){
  const shots=window.routeNotes
  page.innerHTML=`<h2 id="sectionTitle">燕园十景</h2><p>沿路拍下的十个瞬间。打开一张，读一行手记，或走进画面与猫相遇。</p>
  <div class="tabs" id="archive"><button aria-pressed="true">十景实录</button><button data-page="data">四十幅光影习作</button></div>
- <div class="grid tenGrid">${shots.map(([id,title,where,act,cat],i)=>`<button data-still="${i}"><img src="media/stop-${id}.jpg" alt="${where}">${String(i+1).padStart(2,'0')}　${title}<small>${cat}</small></button>`).join('')}</div>
- <div class="row"><a class="link" href="media/route.csv" download>十景数据 CSV ↓</a><a class="link" href="media/route.json" download>十景数据 JSON ↓</a></div>
+ <div class="grid tenGrid">${shots.map(([id,title,where,act,cat],i)=>`<button data-still="${i}"><img src="media/stop-${id}.jpg?v=1217ex" alt="${where}">${String(i+1).padStart(2,'0')}　${title}<small>${cat}</small></button>`).join('')}</div>
+ <div class="row"><a class="link" href="media/route.csv?v=1217ex" download>十景数据 CSV ↓</a><a class="link" href="media/route.json?v=1217ex" download>十景数据 JSON ↓</a></div>
  <p class="fine">取自本版自动漫步的实际画面。地点和动物的行为经过艺术编排。</p>`
  function view(i){
-   const [id,title,where,act,cat]=shots[i],src='media/stop-'+id+'.jpg'
+   const [id,title,where,act,cat]=shots[i],src='media/stop-'+id+'.jpg?v=1217ex'
    page.innerHTML=`<div class="chooser"><h2 id="sectionTitle">${title}</h2><button data-page="ten">返回十景</button></div>
    <img src="${src}" alt="${where}，${act}"><p>${LakeRoute.scenes[i].note}</p>
    <p class="fine">${i+1} / 10　 ·　${where}　 ·　${cat}</p>
@@ -259,14 +260,24 @@ function show(id){
   tenArchive()
  }else if(id==='data'){
   page.innerHTML=`<h2 id="sectionTitle">四十幅光影习作</h2><div class="tabs" id="archive"><button data-page="ten">十景实录</button><button aria-pressed="true">四十幅光影习作</button></div><p>五组色彩，每组八幅。打开一幅画，查看镜头笔记、配色和可复现的绘画种子。</p>
-  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv?v=18d3e22" download class="link">互动与音画清单 ↓</a><a class="link" href="media/route.csv" download>十景与猫咪 CSV ↓</a></div>
+  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv?v=1217ex" download class="link">互动与音画清单 ↓</a><a class="link" href="media/route.csv?v=1217ex" download>十景与猫咪 CSV ↓</a></div>
   <div class="tabs">${['全部',...new Set(studies.map(o=>o.family))].map((f,i)=>`<button data-family="${i?f:''}">${f}</button>`).join('')}</div><div class="grid"></div><p class="fine">图像与原始参数来自 psychologister / weiming-gallery · b33530e。可对照同编号原图和镜头记录。</p>`
   const list=()=>{
    all('[data-family]').forEach(b=>{b.setAttribute('aria-pressed',String(filter===b.dataset.family));b.onclick=()=>{filter=b.dataset.family;list()}})
-   $('.grid').innerHTML=studies.filter(o=>!filter||filter===o.family).map(o=>`<button data-shot="${o.id}"><img loading="lazy" src="studies/thumbs/${o.id}.jpg" alt="">${o.id}　${o.title}</button>`).join('')
+   $('.grid').innerHTML=studies.filter(o=>!filter||filter===o.family).map(o=>`<button data-shot="${o.id}"><img loading="lazy" src="studies/thumbs/${o.id}.jpg?v=1217ex" alt="">${o.id}　${o.title}</button>`).join('')
   };list()
  }else{
   page.innerHTML=pages[id]
+  if(location.protocol==='file:'&&(id==='poster'||id==='plan')){
+   const original=page.querySelector('a[download]')
+   original.removeAttribute('download')
+   original.target='_blank';original.rel='noopener'
+   original.textContent=id==='poster'?'打开海报原图 ↗':'打开场地原图 ↗'
+   if(id==='poster')original.nextElementSibling.remove()
+   const tip=document.createElement('p')
+   tip.className='fine';tip.textContent='打开后右键即可另存图片。'
+   original.parentElement.append(tip)
+  }
   if(id==='audio'){
    $('#env').textContent=sound?'关闭环境声':'开启环境声'
    $('#env').onclick=()=>toggle(!sound)
@@ -282,11 +293,16 @@ function show(id){
 }
 function detail(id){
  const o=studies.find(o=>o.id===id)
- page.innerHTML=`<h2 id="sectionTitle">${id}　${o.title}</h2><p>${o.note}</p><img src="studies/images/${id}.jpg" alt="${o.title}"><p class="fine">${o.family}　/　${o.palette}　/　种子 ${o.seed}　/　地平线 ${o.horizon}</p><div class="row"><button class="go" data-page="data">返回档案</button><a download class="link" href="studies/images/${id}.jpg">下载图像 ↓</a></div>`
+ page.innerHTML=`<h2 id="sectionTitle">${id}　${o.title}</h2><p>${o.note}</p><img src="studies/images/${id}.jpg?v=1217ex" alt="${o.title}"><p class="fine">${o.family}　/　${o.palette}　/　种子 ${o.seed}　/　地平线 ${o.horizon}</p><div class="row"><button class="go" data-page="data">返回档案</button><a download class="link" href="studies/images/${id}.jpg?v=1217ex">下载图像 ↓</a></div>`
  dialog.scrollTop=0
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
+ if(b.dataset.jump){
+  const target=document.getElementById(b.dataset.jump)
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'})
+ }
  if(b.dataset.page)show(b.dataset.page)
  if(b.dataset.shot)detail(b.dataset.shot)
  if(b.dataset.room){longWalk=false;choice=+b.dataset.room;show('walk')}

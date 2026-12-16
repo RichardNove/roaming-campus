@@ -15,7 +15,10 @@ S01,声音,风声与水声,程序合成,协作分支 Web Audio,场景环境音,w
 S02,声音,白燕与呼噜声,程序合成,协作分支 Web Audio,动作提示音,walk/sound.js
 S03,声音,钟声与银杏,程序合成,本次新增 Web Audio,教学楼触发式短音效,walk/sound.js
 S04,声音,湖边散步,程序合成,本次新增 Python 与 NumPy,180秒五声旋律及环境音,media/score.mp3
-P02,平面,三展区平面方案,图示,分区概念图,展区与建议动线,media/plan.svg
-P03,平面,主视觉,程序绘画,重绘E08背景及无背包人物,展览海报,media/poster.jpg
+P02,平面,展区布局,手绘图,第十八组空间设计,入口出口及三个单元和两处过渡区,media/venue.jpg
+P03,平面,漫游·校园,主视觉,第十八组,展览海报,media/poster.jpg
+P04,空间,未名湖畔,AI示意图,第十八组使用即梦与ChatGPT后筛选,湖面投影与长椅,media/venue-lake.webp
+P05,空间,北大的猫,AI示意图,第十八组使用即梦与ChatGPT后筛选,草坪投影与猫咪玩偶,media/venue-cats.webp
+P06,空间,教学楼外,AI示意图,第十八组使用即梦与ChatGPT后筛选,银杏落叶与白帆,media/venue-hall.webp
 V01,影像,陪猫走到天黑,程序编排,燕园十景自动漫步实机截取,180秒游戏演示,media/walk.mp4
 S05,声音,竹径环灯,程序合成,十景版 Web Audio,燕南园与仙草相遇时的提示音,journey/sound.js
