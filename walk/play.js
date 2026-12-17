@@ -2,6 +2,7 @@
 'use strict'
 const args=new URLSearchParams(location.search)
 const unit=['lake','ginkgo','garden'].includes(args.get('unit'))?args.get('unit'):'lake'
+CampusAudio.select(unit,unit==="lake"?"B07":null)
 const side=unit!=='lake', label={lake:'未名湖畔',ginkgo:'教学楼外',garden:'北大的猫'}[unit]
 window.outfit=[1,2].includes(+args.get('look'))?+args.get('look'):0
 const world=side?CourtWorld(unit):LakeWorld
@@ -18,7 +19,7 @@ $('#switch').onclick=$('#nextRoom').onclick=()=>exitTo('#walk-'+unit+'-'+window.
 $('#toRoll').textContent=args.has('back')?'回到十景':'去燕园十景'
 $('#toRoll').onclick=()=>{
  const from={lake:'A05',garden:'C06',ginkgo:'T02'}[unit]
- save();location.href='../journey/index.html?look='+window.outfit+'&mute='+Number(muted)+(args.has('back')?'':'&from='+from)
+ save();location.href='../journey/index.html?v=sound17&look='+window.outfit+'&mute='+Number(muted)+(args.has('back')?'':'&from='+from)
 }
 const icons={
  leave:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
@@ -89,6 +90,15 @@ function setAuto(on){
  hud.classList.toggle('auto',on)
 }
 function audioOn(){if(!muted)audio.start()}
+// Enable ambience even if the first tap is a menu or speed control.
+function unlock(e){
+ if(!ready||muted||book.open||e.target.closest?.('#sound'))return
+ audioOn()
+ window.removeEventListener('pointerup',unlock)
+ window.removeEventListener('keydown',unlock)
+}
+window.addEventListener('pointerup',unlock)
+window.addEventListener('keydown',unlock)
 function toggleAuto(){
  audioOn()
  if(automatic){setAuto(false);if(g.kneel<0)g.align=null;return}
@@ -110,7 +120,7 @@ function interact(){
 function cue(i){
  if(i===end)g.home=true
  g.kneel=g.t;g.align=null;g.collected=false;g.event={at:g.t,id:i,x:g.cat.x}
- audio.cue(side?(unit==='ginkgo'&&i===0?'bell':unit==='ginkgo'&&i===1?'leaf':'pet'):['pet','bird','fish','pet','pet','pet'][i]||'pet')
+ audio.cue(side?(unit==='ginkgo'&&i===0?'bell':unit==='ginkgo'&&i===1?'leaf':'pet'):['pet','B07','fish','pet','pet','pet'][i]||'pet')
  if(!side&&i===2)g.splashes.push({x:g.cat.x,y:575,t:g.t+.48})
 }
 function record(i){

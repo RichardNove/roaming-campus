@@ -129,6 +129,15 @@ function setAuto(on){
  hud.classList.toggle('auto',on)
 }
 function audioOn(){if(!muted)audio.start()}
+// Enable ambience even if the first tap is a menu or speed control.
+function unlock(e){
+ if(!ready||muted||book.open||e.target.closest?.('#sound'))return
+ audioOn()
+ window.removeEventListener('pointerup',unlock)
+ window.removeEventListener('keydown',unlock)
+}
+window.addEventListener('pointerup',unlock)
+window.addEventListener('keydown',unlock)
 function toggleAuto(){
  if(!ready||book.open||traveling)return
  audioOn()
@@ -173,7 +182,8 @@ function respond(){
  const q=g.partner,a=g.event
  g.settled=g.t;a.at=g.t;a.x=q.x
  if(a.id===last)g.home=true
- audio.cue(a.pose===5?'bell':a.pose===12?'lamps':a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
+ const id=scenes[a.id]?.id
+ audio.cue(id==='H01'||id==='B07'?id:a.pose===5?'bell':a.pose===12?'lamps':a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
  if(a.pose===2)g.splashes.push({x:q.x,y:576,t:g.t+.32})
 }
 function record(i){
@@ -192,9 +202,13 @@ function record(i){
  if(finishTour){setAuto(false);g.finale=g.t+4.5;if(size()===total)audio.cue('end')}
  save()
 }
+const unitOf=id=>['T02','Y61'].includes(id)?'ginkgo':['C06','W01'].includes(id)?'garden':'lake'
 function updateUI(){
  const i=closest(),near=here(),amount=size()
- if(i!==shown){$('#place').textContent=scenes[i].title;$('#where').title=scenes[i].place;shown=i}
+ if(i!==shown){
+   const id=scenes[i].id
+   CampusAudio.select(unitOf(id),id==='B07'||id==='H01'?id:null)
+   $('#place').textContent=scenes[i].title;$('#where').title=scenes[i].place;shown=i}
  put($('#timeIcon'),g.night>.59?'moon':g.progress>.64?'sunset':'sun')
  for(let k=0;k<dots.length;k++){
    const cl=(k===i?'on ':'')+(arr[k]?'collected':'')
@@ -335,10 +349,10 @@ function page(photos=false,which=-1){
  book.classList.toggle('previewing',detail)
  view.hidden=!detail;shelf.hidden=detail;$('#tips').hidden=detail
  const link=$('#detour'),id=scenes[closest()].id
- const branch=['T02','Y61'].includes(id)?'ginkgo':['C06','W01'].includes(id)?'garden':'lake'
+ const branch=unitOf(id)
  link.hidden=detail
  link.textContent='去'+({lake:'未名湖畔',ginkgo:'教学楼外',garden:'北大的猫'})[branch]
- link.onclick=()=>exit('../walk/index.html?unit='+branch+'&look='+window.outfit+'&mute='+Number(muted)+'&back=1')
+ link.onclick=()=>exit('../walk/index.html?v=sound17&unit='+branch+'&look='+window.outfit+'&mute='+Number(muted)+'&back=1')
  restart.hidden=detail;$('#modes').hidden=detail
  $('#destinations').setAttribute('aria-pressed',String(!photos))
  $('#photos').setAttribute('aria-pressed',String(photos))

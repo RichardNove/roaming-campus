@@ -11,8 +11,8 @@ G03,教学楼外,长椅旁边,动画场景,在长椅附近停留或按E,摸猫�
 C01,北大的猫,橘子醒了,虚构角色,停留或按E,橘白猫主动靠近并闭眼,walk/courtyard.js
 C02,北大的猫,墨点探头,虚构角色,先快速接近再站定,初见时后退并在互动后放松,walk/courtyard.js
 C03,北大的猫,桂皮的傍晚,虚构角色,在草坪尽头停留或按E,三花猫靠近并触发再次见面文案,walk/courtyard.js
-S01,声音,风声与水声,程序合成,协作分支 Web Audio,场景环境音,walk/sound.js
-S02,声音,白燕与呼噜声,程序合成,协作分支 Web Audio,动作提示音,walk/sound.js
+S01,声音,风声与水声,程序合成,协作分支 Web Audio,环境音加载前的合成底声,walk/sound.js
+S02,声音,白燕与呼噜声,程序合成,协作分支 Web Audio,合成音效试听与动作提示,walk/sound.js
 S03,声音,钟声与银杏,程序合成,本次新增 Web Audio,教学楼触发式短音效,walk/sound.js
 S04,声音,湖边散步,程序合成,本次新增 Python 与 NumPy,180秒五声旋律及环境音,media/score.mp3
 P02,平面,展区布局,手绘图,第十八组空间设计,入口出口及三个单元和两处过渡区,media/venue.jpg
@@ -22,3 +22,8 @@ P05,空间,北大的猫,AI示意图,第十八组使用即梦与ChatGPT后筛选,
 P06,空间,教学楼外,AI示意图,第十八组使用即梦与ChatGPT后筛选,银杏落叶与白帆,media/venue-hall.webp
 V01,影像,陪猫走到天黑,程序编排,燕园十景自动漫步实机截取,180秒游戏演示,media/walk.mp4
 S05,声音,竹径环灯,程序合成,十景版 Web Audio,燕南园与仙草相遇时的提示音,journey/sound.js
+S06,声音,未名湖畔,单元一 · 背景音,第十八组声音素材第二版,湖畔的水浪与鸟鸣,media/sounds/lake.mp3
+S07,声音,北大的猫,单元二 · 背景音,第十八组声音素材第二版,风过草地与猫咪呼噜,media/sounds/garden.mp3
+S08,声音,教学楼外,单元三 · 背景音,第十八组声音素材第二版,教学楼外的风声与鸟鸣,media/sounds/ginkgo.mp3
+S09,声音,蜻蜓振翅,荷池照影 · 互动,第十八组声音素材第二版,荷池照影的蜻蜓掠过水面,media/sounds/H01.mp3
+S10,声音,燕子叫,林隙惊燕 · 互动,第十八组声音素材第二版,林隙惊燕的白燕起飞,media/sounds/B07.mp3

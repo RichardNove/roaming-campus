@@ -13,6 +13,64 @@ const strokes={
 const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${strokes[name]}" fill="${['play','paw'].includes(name)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/></svg>`
 all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 const dialog=$('#modal'),page=$('#page'),can=$('#life'),ctx=can.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+function renderTime(row){
+ const player=row.querySelector('audio'), control=row.querySelector('input')
+ const sec=player.ended?0:player.currentTime
+ control.value=sec
+ control.setAttribute('aria-valuetext',clockTime(sec)+' / '+clockTime(+control.max))
+ row.style.setProperty('--played',Math.min(100,sec/control.max*100)+'%')
+ const duration=+control.max
+ row.querySelector('.elapsed').textContent=clockTime(player.paused?duration:Math.max(.51,duration-sec))
+}
+function markPlaying(row,active){
+ const key=row.dataset.track
+ const btn=row.querySelector('button')
+ btn.setAttribute('aria-pressed',String(active))
+ btn.setAttribute('aria-label',(active?'暂停':'播放')+soundList[key].title)
+ row.classList.toggle('listening',active)
+ renderTime(row)
+}
+page.addEventListener('click',e=>{
+ const btn=e.target.closest('.listen')
+ if(!btn)return
+ const row=btn.closest('.track'), player=row.querySelector('audio')
+ if(!player.paused){player.pause();return}
+ if(player.ended)player.currentTime=0
+ player.play().catch(error=>{
+  if(error.name!=='AbortError')row.querySelector('.elapsed').textContent='重试'
+ })
+})
+page.addEventListener('input',e=>{
+ if(!e.target.matches('.scrub input'))return
+ const row=e.target.closest('.track'),player=row.querySelector('audio')
+ player.currentTime=+e.target.value
+ renderTime(row)
+})
+// All players share one listening position. A preview pauses the current room until it ends.
+page.addEventListener('play',e=>{
+ if(e.target.paused)return
+ all('#page audio,#page video').forEach(p=>{if(p!==e.target)p.pause()})
+ LakeSound.mute(true)
+ const row=e.target.closest('.track')
+ if(row)markPlaying(row,true)
+},true)
+for(const event of ['pause','ended','error']){
+ page.addEventListener(event,e=>{
+  if(!e.target.matches('audio,video'))return
+  const row=e.target.closest('.track')
+  if(row)markPlaying(row,false)
+  if(!all('#page audio,#page video').some(p=>!p.paused))LakeSound.mute(!sound)
+ },true)
+}
+page.addEventListener('timeupdate',e=>{
+ const row=e.target.closest('.track')
+ if(row)renderTime(row)
+},true)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)all('#page audio,#page video').forEach(p=>p.pause())
+})
+
+
 let room=0,choice=0,look=0,sound=false,filter='',tick=0,catActive=false
 function keep(k,v){try{localStorage.setItem('18-'+k,v)}catch{}}
 function last(k){try{return +localStorage.getItem('18-'+k)||0}catch{return 0}}
@@ -74,6 +132,7 @@ async function switchScene(index){
  const changed=$('#scene').hasAttribute('src')&&room!==next
  displayTall=img.naturalHeight>img.naturalWidth
  room=next
+ CampusAudio.select(rooms[room][0])
  if(!dialog.open)choice=next
  keep('scene',room)
  $('#scene').replaceWith(img)
@@ -148,7 +207,7 @@ function raf(tm){
  requestAnimationFrame(raf)
 }
 function toggle(v){
- if(v&&$('#page audio'))$('#page audio').pause()
+ if(v)all('#page audio,#page video').forEach(el=>el.pause())
  sound=v
  if(v)LakeSound.start()
  LakeSound.mute(!v)
@@ -162,7 +221,7 @@ function stopMedia(){
  LakeSound.mute(!sound)
 }
 let longWalk=true
-const joinWalk=(id,auto=0)=>'journey/index.html?v=1217ex&look='+look+'&auto='+auto+(id?'&from='+id:'')
+const joinWalk=(id,auto=0)=>'journey/index.html?v=sound17&look='+look+'&auto='+auto+(id?'&from='+id:'')
 function journeyPicker(){
  const stops=window.routeNotes
  let from='',stored=null,here=-1,photos=[]
@@ -222,7 +281,7 @@ function journeyPicker(){
  refresh()
  function start(auto){
    keep('scene',choice);keep('look',look)
-   location.href=longWalk?joinWalk(from,auto):'walk/index.html?unit='+rooms[choice][0]+'&look='+look+'&auto='+auto
+   location.href=longWalk?joinWalk(from,auto):'walk/index.html?v=sound17&unit='+rooms[choice][0]+'&look='+look+'&auto='+auto
  }
  $('#play').onclick=()=>start(0);$('#auto').onclick=()=>start(1)
 }
@@ -234,9 +293,10 @@ function tenArchive(){
  <div class="row"><a class="link" href="media/route.csv?v=1217ex" download>十景数据 CSV ↓</a><a class="link" href="media/route.json?v=1217ex" download>十景数据 JSON ↓</a></div>
  <p class="fine">取自本版自动漫步的实际画面。地点和动物的行为经过艺术编排。</p>`
  function view(i){
+   stopMedia()
    const [id,title,where,act,cat]=shots[i],src='media/stop-'+id+'.jpg?v=1217ex'
    page.innerHTML=`<div class="chooser"><h2 id="sectionTitle">${title}</h2><button data-page="ten">返回十景</button></div>
-   <img src="${src}" alt="${where}，${act}"><p>${LakeRoute.scenes[i].note}</p>
+   <img src="${src}" alt="${where}，${act}"><p>${LakeRoute.scenes[i].note}</p>${listeningRow(id,true)}
    <p class="fine">${i+1} / 10　 ·　${where}　 ·　${cat}</p>
    <div class="row"><a class="go" href="${joinWalk(id)}">走进画面 ${icon('arrow')}</a><a class="link" href="${src}" download>下载原图 ↓</a>
    <button class="link" id="backShot">上一景</button><button class="link" id="nextShot">下一景</button></div>`
@@ -260,7 +320,7 @@ function show(id){
   tenArchive()
  }else if(id==='data'){
   page.innerHTML=`<h2 id="sectionTitle">四十幅光影习作</h2><div class="tabs" id="archive"><button data-page="ten">十景实录</button><button aria-pressed="true">四十幅光影习作</button></div><p>五组色彩，每组八幅。打开一幅画，查看镜头笔记、配色和可复现的绘画种子。</p>
-  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv?v=1217ex" download class="link">互动与音画清单 ↓</a><a class="link" href="media/route.csv?v=1217ex" download>十景与猫咪 CSV ↓</a></div>
+  <div class="row"><a href="media/studies.csv" download class="link">构图数据 CSV ↓</a><a href="media/studies.json" download class="link">完整参数 JSON ↓</a><a href="studies/index.html" target="_blank" class="link">双图对比与选片 ↗</a><a href="media/scenes.csv?v=sound17" download class="link">互动与音画清单 ↓</a><a class="link" href="media/route.csv?v=1217ex" download>十景与猫咪 CSV ↓</a></div>
   <div class="tabs">${['全部',...new Set(studies.map(o=>o.family))].map((f,i)=>`<button data-family="${i?f:''}">${f}</button>`).join('')}</div><div class="grid"></div><p class="fine">图像与原始参数来自 psychologister / weiming-gallery · b33530e。可对照同编号原图和镜头记录。</p>`
   const list=()=>{
    all('[data-family]').forEach(b=>{b.setAttribute('aria-pressed',String(filter===b.dataset.family));b.onclick=()=>{filter=b.dataset.family;list()}})
@@ -281,11 +341,9 @@ function show(id){
   if(id==='audio'){
    $('#env').textContent=sound?'关闭环境声':'开启环境声'
    $('#env').onclick=()=>toggle(!sound)
-   all('[data-cue]').forEach(b=>b.onclick=()=>{$('#page audio').pause();toggle(true);LakeSound.cue(b.dataset.cue)})
+   all('[data-cue]').forEach(b=>b.onclick=()=>{toggle(true);LakeSound.cue(b.dataset.cue)})
   }
-  const player=$('#page video,#page audio')
-  if(player){player.onplay=()=>LakeSound.mute(true);player.onpause=()=>LakeSound.mute(!sound)}
-  if(id==='film')player.play().catch(()=>{})
+  if(id==='film')$('#page video').play().catch(()=>{})
  }
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0

@@ -1,4 +1,4 @@
-// 未名湖散步 · D 宫五声。所有声音在第一次操作时合成，时钟跟随音频设备。
+// 未名湖散步 · D 宫五声。单元原声与合成音效共用时钟，时钟跟随音频设备。
 (() => {
   'use strict';
   let ctx, out, room, water, leaves, noise, key, purr;
@@ -62,6 +62,7 @@
   }
   function build() {
     out = gain(0, ctx.destination);
+    CampusAudio.attach(ctx, out);
     room = gain(1, out);
     const echo = ctx.createDelay();
     echo.delayTime.value = .24;
@@ -97,6 +98,7 @@
     if (on && ctx.state !== 'running') ctx.resume().catch(() => {});
     if (on === audible) return;
     audible = on;
+    if (!on) CampusAudio.stopEffect();
     clearTimeout(sleep);
     out.gain.setTargetAtTime(on ? .82 : 0, ctx.currentTime, on ? .16 : .014);
     if (!on) sleep = setTimeout(() => {
@@ -148,15 +150,20 @@
     const t = ctx.currentTime;
     if (t >= nextAir) {
       nextAir = t + .2;
-      const lake = Math.sin(Math.PI * progress);
-      water.setTargetAtTime(.046 + lake * .024 + .009 * Math.sin(.89 * t), t, .3);
-      leaves.setTargetAtTime(.015 + .006 * Math.sin(.57 * t) + .004 * Math.sin(.92 * t), t, .45);
-      if (t >= nextLap) {
-        const hz = rand(345, 510);
-        brush(t, hz, 1.08, .041 + .022 * lake);
-        glide(t + .22, hz, hz * 1.68, .123, .019);
-        glide(t + rand(.32, .52), hz * .78, hz * 1.28, .16, .013);
-        nextLap = t + rand(4.5, 8.8);
+      if (CampusAudio.playing) {
+        water.setTargetAtTime(0,t,.28);
+        leaves.setTargetAtTime(0,t,.28);
+      } else {
+        const lake = Math.sin(Math.PI * progress);
+        water.setTargetAtTime(.046 + lake * .024 + .009 * Math.sin(.89 * t), t, .3);
+        leaves.setTargetAtTime(.015 + .006 * Math.sin(.57 * t) + .004 * Math.sin(.92 * t), t, .45);
+        if (t >= nextLap) {
+          const hz = rand(345, 510);
+          brush(t, hz, 1.08, .041 + .022 * lake);
+          glide(t + .22, hz, hz * 1.68, .123, .019);
+          glide(t + rand(.32, .52), hz * .78, hz * 1.28, .16, .013);
+          nextLap = t + rand(4.5, 8.8);
+        }
       }
     }
     if (landed && walking > .15 && t >= nextFoot) {
@@ -166,16 +173,17 @@
       brush(t + .022, 930 + 115 * side, .15, .045 * walking);
     }
     if (t >= nextSong) {
-      play(tunes[phrase++ % tunes.length], t + .02, .087);
+      play(tunes[phrase++ % tunes.length], t + .02, CampusAudio.playing ? .044 : .087);
       nextSong = t + rand(8.2, 13.4);
     }
-    if (t >= nextBird) bird(t + .02, .014);
+    if (!CampusAudio.playing && t >= nextBird) bird(t + .02, .014);
   }
   function cue(type) {
     if (!audible) return;
     const t = ctx.currentTime + .02;
     if (t < heard[type]) return;
     heard[type] = t + .55;
+    if (type==='H01' || type==='B07') { CampusAudio.effect(type); return; }
     if (type === 'bell') {
       play([[0,12],[.48,7],[.96,9],[1.44,4]], t, .135);
     } else if(type==='leaf'){
